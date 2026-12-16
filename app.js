@@ -129,6 +129,7 @@
         notes: "",
       },
       search: "",
+      onlyPinned: false,
       spellSchoolFilter: "Todas",
       inspected: null, // { kind, title, badge, tags, description }
     };
@@ -579,9 +580,82 @@
     }
   }
 
+  function normText(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  /** Extrai vantagens e desvantagens raciais gratuitas (0 PP) citadas no pacote oficial da raca. */
+  function syncRacialTraitsForRace(race) {
+    // Remove raciais anteriores preservando tudo que o jogador comprou manualmente
+    state.advantages = state.advantages.filter((a) => !a.isRacial);
+    state.disadvantages = state.disadvantages.filter((d) => !d.isRacial);
+    if (!race) return;
+
+    const fullText = normText(`${race.racialAdvantage || ""} ${race.desc || ""}`);
+    const disMatch = fullText.match(/desvantagens?\s*racia(?:l|is)\s*:\s*([^.]+)/i);
+    const disSection = disMatch ? disMatch[1] : "";
+    const advSection = disMatch ? fullText.slice(0, disMatch.index) : fullText;
+
+    const racialAdvs = [];
+    for (const cat of DATA.advantages) {
+      if (state.advantages.some((a) => a.id === cat.id)) continue;
+      const nm = normText(cat.name);
+      if (nm.length < 3) continue;
+      const rx = new RegExp(`(^|[^a-z])${nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i");
+      if (rx.test(advSection)) {
+        racialAdvs.push({
+          ...cat,
+          name: `${cat.name} (Racial)`,
+          ppCost: 0,
+          isRacial: true,
+          choiceValue: "",
+        });
+      }
+    }
+
+    const racialDis = [];
+    if (disSection && !/nenhuma/i.test(disSection)) {
+      for (const cat of DATA.disadvantages) {
+        if (state.disadvantages.some((d) => d.id === cat.id)) continue;
+        const nm = normText(cat.name);
+        if (nm.length < 4) continue;
+        const rx = new RegExp(`(^|[^a-z])${nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i");
+        if (rx.test(disSection)) {
+          racialDis.push({
+            ...cat,
+            name: `${cat.name} (Racial)`,
+            ppGain: 0,
+            kind: "Racial",
+            isRacial: true,
+          });
+        }
+      }
+    }
+
+    if (racialAdvs.length > 0) state.advantages = [...racialAdvs, ...state.advantages];
+    if (racialDis.length > 0) state.disadvantages = [...racialDis, ...state.disadvantages];
+  }
+
+  function renderPinFilterBtn() {
+    return `<button type="button" class="pin-btn ${state.onlyPinned ? "pinned" : ""}" data-toggle-only-pinned="1" title="Filtrar apenas itens pinados">📌 ${state.onlyPinned ? "Só Pinados (ON)" : "Só Pinados"}</button>`;
+  }
+
+  function bindPinFilterBtn(body, rerender) {
+    const b = body.querySelector("[data-toggle-only-pinned]");
+    if (b) {
+      b.addEventListener("click", () => {
+        state.onlyPinned = !state.onlyPinned;
+        rerender(body);
+      });
+    }
+  }
+
   function renderStageRaca(body) {
     const q = (state.search || "").toLowerCase().trim();
-    const list = DATA.races.filter((r) => !q || `${r.name} ${r.category || ""} ${r.racialAdvantage || ""} ${r.desc || ""}`.toLowerCase().includes(q));
+    const list = DATA.races.filter((r) => {
+      if (state.onlyPinned && !isPinned("race", r.id)) return false;
+      return !q || `${r.name} ${r.category || ""} ${r.racialAdvantage || ""} ${r.desc || ""}`.toLowerCase().includes(q);
+    });
     const current = getRace();
     const choiceOpts = current?.attrBonus?.choice?.options || [];
 
@@ -590,6 +664,7 @@
         <div class="field" style="flex:1;">
           <input id="race-search" type="search" placeholder="Buscar raça por nome, bônus ou poder..." value="${esc(state.search)}" />
         </div>
+        ${renderPinFilterBtn()}
       </div>
 
       <div class="catalog-list">
@@ -644,6 +719,7 @@
         inspectItem("race", raceById.get(el.dataset.raceCard));
       });
     });
+    bindPinFilterBtn(body, renderStageRaca);
     body.querySelectorAll("[data-pick-race]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.raceId = btn.dataset.pickRace;
@@ -651,6 +727,7 @@
         if (r?.attrBonus?.choice?.options?.length && !r.attrBonus.choice.options.includes(state.raceChoiceAttr)) {
           state.raceChoiceAttr = r.attrBonus.choice.options[0];
         }
+        syncRacialTraitsForRace(r);
         inspectItem("race", r);
         saveState();
         renderAll();
@@ -767,13 +844,17 @@
 
   function renderStageVantagens(body) {
     const q = (state.search || "").toLowerCase().trim();
-    const list = allAdvantages.filter((a) => !q || `${a.name} ${a.category || ""} ${a.variation || ""}`.toLowerCase().includes(q));
+    const list = allAdvantages.filter((a) => {
+      if (state.onlyPinned && !isPinned("adv", a.id)) return false;
+      return !q || `${a.name} ${a.category || ""} ${a.variation || ""}`.toLowerCase().includes(q);
+    });
 
     body.innerHTML = `
       <div class="catalog-toolbar">
         <div class="field" style="flex:1;">
           <input id="adv-search" type="search" placeholder="Buscar entre as 71 Vantagens + variações de Ataque Especial..." value="${esc(state.search)}" />
         </div>
+        ${renderPinFilterBtn()}
       </div>
       ${
         state.advantages.length > 0
@@ -829,6 +910,7 @@
       renderStageVantagens(body);
       refocusSearch(body, "#adv-search", pos);
     });
+    bindPinFilterBtn(body, renderStageVantagens);
     body.querySelectorAll("[data-adv-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         if (ev.target.closest("button")) return;
@@ -880,7 +962,10 @@
 
   function renderStageDesvantagens(body) {
     const q = (state.search || "").toLowerCase().trim();
-    const list = DATA.disadvantages.filter((d) => !q || `${d.name} ${d.description || ""}`.toLowerCase().includes(q));
+    const list = DATA.disadvantages.filter((d) => {
+      if (state.onlyPinned && !isPinned("dis", d.id)) return false;
+      return !q || `${d.name} ${d.description || ""}`.toLowerCase().includes(q);
+    });
     const freeCount = state.disadvantages.filter((d) => d.kind === "Livre").length;
 
     body.innerHTML = `
@@ -919,6 +1004,7 @@
         <div class="field" style="flex:1;">
           <input id="dis-search" type="search" placeholder="Buscar Desvantagem..." value="${esc(state.search)}" />
         </div>
+        ${renderPinFilterBtn()}
       </div>
       <div class="catalog-list">
         ${list
@@ -947,6 +1033,7 @@
       renderStageDesvantagens(body);
       refocusSearch(body, "#dis-search", pos);
     });
+    bindPinFilterBtn(body, renderStageDesvantagens);
     body.querySelectorAll("[data-dis-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         if (ev.target.closest("button")) return;
@@ -1012,12 +1099,16 @@
 
   function renderStagePericias(body) {
     const q = (state.search || "").toLowerCase().trim();
-    const list = DATA.skills.filter((s) => !q || `${s.name} ${s.maneuver} ${s.description}`.toLowerCase().includes(q));
+    const list = DATA.skills.filter((s) => {
+      if (state.onlyPinned && !isPinned("skill", s.id)) return false;
+      return !q || `${s.name} ${s.maneuver} ${s.description}`.toLowerCase().includes(q);
+    });
     body.innerHTML = `
       <div class="catalog-toolbar">
         <div class="field" style="flex:1;">
           <input id="sk-search" type="search" placeholder="Buscar Perícia ou Manobra Tática..." value="${esc(state.search)}" />
         </div>
+        ${renderPinFilterBtn()}
       </div>
       <div class="catalog-list">
         ${list
@@ -1045,6 +1136,7 @@
       renderStagePericias(body);
       refocusSearch(body, "#sk-search", pos);
     });
+    bindPinFilterBtn(body, renderStagePericias);
     body.querySelectorAll("[data-sk-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         if (ev.target.closest("button")) return;
@@ -1073,6 +1165,7 @@
     const q = (state.search || "").toLowerCase().trim();
     const sf = state.spellSchoolFilter || "Todas";
     const list = DATA.grimoire.filter((g) => {
+      if (state.onlyPinned && !isPinned("spell", g.id)) return false;
       if (sf !== "Todas" && g.school !== sf) return false;
       return !q || `${g.name} ${g.school} ${g.description}`.toLowerCase().includes(q);
     });
@@ -1089,6 +1182,7 @@
         <select id="sp-school" style="padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--paper);">
           ${["Todas", "Branca", "Elemental", "Negra", "Livre"].map((sc) => `<option value="${sc}" ${sf === sc ? "selected" : ""}>Escola: ${sc}</option>`).join("")}
         </select>
+        ${renderPinFilterBtn()}
       </div>
       <div class="catalog-list">
         ${list
@@ -1122,6 +1216,7 @@
       state.spellSchoolFilter = e.target.value;
       renderStageMagias(body);
     });
+    bindPinFilterBtn(body, renderStageMagias);
     body.querySelectorAll("[data-sp-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         if (ev.target.closest("button")) return;
@@ -1147,12 +1242,16 @@
 
   function renderStageItens(body) {
     const q = (state.search || "").toLowerCase().trim();
-    const list = DATA.items.filter((i) => !q || `${i.name} ${i.category || ""} ${i.effect || ""}`.toLowerCase().includes(q));
+    const list = DATA.items.filter((i) => {
+      if (state.onlyPinned && !isPinned("item", i.id)) return false;
+      return !q || `${i.name} ${i.category || ""} ${i.effect || ""}`.toLowerCase().includes(q);
+    });
     body.innerHTML = `
       <div class="catalog-toolbar">
         <div class="field" style="flex:1;">
           <input id="it-search" type="search" placeholder="Buscar entre os 247 itens e equipamentos oficiais..." value="${esc(state.search)}" />
         </div>
+        ${renderPinFilterBtn()}
       </div>
       <div class="catalog-list">
         ${list
@@ -1181,6 +1280,7 @@
       renderStageItens(body);
       refocusSearch(body, "#it-search", pos);
     });
+    bindPinFilterBtn(body, renderStageItens);
     body.querySelectorAll("[data-it-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
         if (ev.target.closest("button")) return;
@@ -1247,6 +1347,10 @@
     const skillsObjs = state.skills.map((id) => skillById.get(id)).filter(Boolean);
     const spellsObjs = state.spells.map((id) => spellById.get(id)).filter(Boolean);
     const itemsObjs = state.items.map((id) => itemById.get(id)).filter(Boolean);
+    const famAdv = state.advantages.find((a) => a.id === "adv-familiar");
+    const chosenFamiliar = famAdv?.choiceValue
+      ? DATA.familiars.find((f) => f.name.toLowerCase() === famAdv.choiceValue.toLowerCase())
+      : null;
 
     body.innerHTML = `
       <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
@@ -1371,6 +1475,21 @@
                     ${itemsObjs.map((it) => `<tr><td style="width:28%;"><strong>${esc(it.name)}</strong></td><td>${esc(it.effect || it.description || "")}</td></tr>`).join("")}
                   </tbody>
                 </table>
+              </div>`
+            : ""
+        }
+
+        ${
+          chosenFamiliar
+            ? `<div class="sheet-section">
+                <h3>Familiar Vinculado — ${esc(chosenFamiliar.emoji)} ${esc(chosenFamiliar.name)} (Ficha 5 PP)</h3>
+                <div class="sheet-racial-box">
+                  <div style="font-family:Consolas,monospace;font-weight:700;margin-bottom:4px;">
+                    F:${chosenFamiliar.F} · H:${chosenFamiliar.H} · R:${chosenFamiliar.R} · A:${chosenFamiliar.A} · PdF:${chosenFamiliar.PdF} &nbsp;|&nbsp; PV ${chosenFamiliar.pv} · PM ${chosenFamiliar.pm} · Mov ${esc(chosenFamiliar.movLabel)}
+                  </div>
+                  <div><strong>Habilidade Única (${esc(chosenFamiliar.uniqueTraitName)}):</strong> ${esc(chosenFamiliar.uniqueTraitDesc)}</div>
+                  <div><strong>Gratuidade &amp; Pacote 5 PP:</strong> Aparência Inofensiva (grátis) + ${esc(chosenFamiliar.packageSummary)}</div>
+                </div>
               </div>`
             : ""
         }
