@@ -57,7 +57,8 @@
     portal: q("magia", 1, 0),
     faiscas: q("magia", 2, 0),
     apontaOrbe: q("magia", 0, 1, true),
-    apontaPortal: q("magia", 1, 1, true),
+    // a bola passa da borda do quadro: "sobra" é o resto dela, guardado na célula vazia da folha
+    apontaPortal: { ...q("magia", 1, 1, true), sobra: { sx: BLOCO.pisca * T, sy: 3 * T, w: 12 } },
     apontaFim: q("magia", 2, 1, true),
     invoca: q("magia", 0, 3),
     redemoinho: q("magia", 1, 3),
@@ -514,6 +515,7 @@
         ctx.drawImage(folha, f.sx, f.sy + 26, T, 6, dx, y + 26, w, 6);
       } else {
         ctx.drawImage(folha, f.sx, f.sy, T, T, dx, y, w, h);
+        if (f.sobra) ctx.drawImage(folha, f.sobra.sx, f.sobra.sy, f.sobra.w, T, dx + w, y, Math.round((f.sobra.w * w) / T), h);
       }
       if (passo.mascara) {
         ctx.globalAlpha = 1;
