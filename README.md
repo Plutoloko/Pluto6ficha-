@@ -15,6 +15,7 @@ Criador de fichas standalone para o sistema **PLUTO 6 (Edição Final v5)**, pro
   - **🖨️ Salvar em PDF (A4):** ficha formatada para impressão/consulta na mesa.
   - **🎮 Exportar `.pluto6.json`:** compatível com o schema `TokenSheetBundle` do CozyVTT (inclui **📂 Importar JSON** para retomar edições).
 - **Manual Oficial anexado:** disponível diretamente pelo botão **📖 Manual PLUTO 6 (PDF)** (`manual/PLUTO6-Manual-Edicao-Final-v5.pdf`).
+- **Extra — Mapa de Arton:** atalho direto no topo (**🗺️ Mapa de Arton**) para [fichasdenimb.com.br/mapadearton](https://fichasdenimb.com.br/mapadearton).
 
 ## Como usar
 
