@@ -1,0 +1,303 @@
+/* Assistente Pluto — balão e menu inspirados nos assistentes do Windows XP */
+
+.pluto-raiz [hidden] { display: none !important; }
+
+.pluto-mascote {
+  position: fixed;
+  z-index: 900;
+  pointer-events: none; /* só o corpo do personagem recebe cliques */
+  transition: transform 140ms linear;
+}
+.pluto-mascote canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  display: block;
+}
+.pluto-toque {
+  position: absolute;
+  left: 21.4%;
+  top: 39.3%;
+  width: 57.2%;
+  height: 57.2%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pluto-toque:active { cursor: grabbing; }
+.pluto-toque:focus-visible { outline: 3px solid #e7c16c; }
+
+/* ---------- Palco das magias (não bloqueia cliques) ---------- */
+.pluto-palco {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 901;
+  pointer-events: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* cópias clicáveis da Ilusão */
+.pluto-copia {
+  position: fixed;
+  z-index: 905;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.pluto-copia:focus-visible { outline: 3px solid #e7c16c; }
+
+/* ---------- Balão ---------- */
+.pluto-balao {
+  position: fixed;
+  z-index: 902;
+  width: 272px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-wrap: break-word;
+  padding: 11px 13px 12px;
+  background: #ffffe1;
+  color: #111;
+  border: 1px solid #000;
+  border-radius: 9px;
+  box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+  font: 12.5px/1.45 Tahoma, "Segoe UI", Verdana, sans-serif;
+  animation: pluto-pop 160ms ease-out;
+}
+@keyframes pluto-pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.pluto-balao[data-ponta="baixo"]::before,
+.pluto-balao[data-ponta="baixo"]::after,
+.pluto-balao[data-ponta="cima"]::before,
+.pluto-balao[data-ponta="cima"]::after {
+  content: "";
+  position: absolute;
+  left: var(--ponta-x);
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  transform: translateX(-50%);
+}
+.pluto-balao[data-ponta="baixo"]::before { bottom: -13px; border-top: 13px solid #000; }
+.pluto-balao[data-ponta="baixo"]::after { bottom: -11px; border-top: 12px solid #ffffe1; }
+.pluto-balao[data-ponta="cima"]::before { top: -13px; border-bottom: 13px solid #000; }
+.pluto-balao[data-ponta="cima"]::after { top: -11px; border-bottom: 12px solid #ffffe1; }
+
+.pluto-x {
+  float: right;
+  width: 18px;
+  height: 18px;
+  margin: -5px -7px 2px 6px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #444;
+  font: bold 14px/1 Tahoma, sans-serif;
+  cursor: pointer;
+}
+.pluto-x:hover { border-color: #888; background: #fff; }
+.pluto-titulo { font-weight: 700; margin-bottom: 6px; }
+.pluto-opcoes { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; clear: both; }
+.pluto-opcoes button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 4px 6px 4px 22px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pluto-opcoes button::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe4ff, #2f6fd6 60%, #14306b);
+}
+.pluto-opcoes button:hover,
+.pluto-opcoes button:focus-visible { background: #fff; border-color: #7f9db9; color: #0a3d91; outline: none; }
+.pluto-opcoes small { display: block; color: #6b6450; font-size: 11px; }
+.pluto-opcoes.pluto-grade { display: grid; grid-template-columns: 1fr 1fr; }
+.pluto-busca { display: flex; gap: 5px; margin-top: 9px; }
+.pluto-busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #7f9db9;
+  border-radius: 2px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+}
+.pluto-busca button {
+  padding: 3px 9px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(#fff, #dcd8c4);
+  color: #111;
+  font: inherit;
+  cursor: pointer;
+}
+.pluto-busca button:hover { box-shadow: inset 0 0 0 2px #fbc761; }
+
+/* ---------- Menu do botão direito ---------- */
+.pluto-menu {
+  position: fixed;
+  z-index: 903;
+  min-width: 180px;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #aca899;
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.35);
+  font: 12.5px Tahoma, "Segoe UI", sans-serif;
+}
+.pluto-menu button {
+  display: block;
+  width: 100%;
+  padding: 4px 14px 4px 26px;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.pluto-menu button[aria-checked="true"]::before { content: "✓"; position: absolute; left: 9px; }
+.pluto-menu button:hover,
+.pluto-menu button:focus-visible { background: #316ac5; color: #fff; outline: none; }
+.pluto-menu hr { border: 0; border-top: 1px solid #d5d2c5; margin: 3px 2px; }
+
+/* ---------- Botão para chamar de volta ---------- */
+.pluto-chamar {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 900;
+  padding: 7px 12px;
+  border: 1px solid #e7c16c;
+  border-radius: 999px;
+  background: #241a14;
+  color: #f8efd9;
+  font: 600 12px "Segoe UI", Tahoma, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.pluto-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* espaço no fim da página para o mascote não cobrir o botão "avançar" */
+body.pluto-ativo { padding-bottom: 104px; }
+
+/* ---------- Cortina final (ao salvar o PDF) ---------- */
+.pluto-teatro {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+.pluto-teatro canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.pluto-fala-elenco {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  padding: 6px 10px;
+  background: #ffffe1;
+  color: #111;
+  border: 1px solid #000;
+  border-radius: 9px;
+  box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+  font: bold 13px/1.4 Tahoma, "Segoe UI", Verdana, sans-serif;
+}
+.pluto-fala-elenco::after {
+  content: "";
+  position: absolute;
+  left: var(--ponta, 50%);
+  bottom: -8px;
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid #ffffe1;
+  filter: drop-shadow(0 1px 0 #000);
+}
+.pluto-cartaz {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 10px 26px 12px;
+  background: linear-gradient(#56101c, #2a060d);
+  border: 3px solid #e7c16c;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #2a060d, 0 10px 28px rgba(0, 0, 0, 0.6);
+  color: #f8efd9;
+  font: 15px/1.4 Georgia, "Times New Roman", serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: pluto-cartaz 260ms ease-out;
+}
+.pluto-cartaz strong { display: block; font-size: clamp(28px, 6vw, 48px); line-height: 1.15; color: #ffd76a; }
+.pluto-cartaz span { display: block; }
+.pluto-cartaz small { display: block; margin-top: 2px; color: #e7c16c; font-style: italic; }
+@keyframes pluto-cartaz {
+  from { opacity: 0; transform: translateX(-50%) scale(0.8); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+.pluto-pular {
+  position: absolute;
+  right: 10px;
+  bottom: 40px;
+  padding: 6px 12px;
+  border: 1px solid #e7c16c;
+  border-radius: 999px;
+  background: rgba(36, 26, 20, 0.85);
+  color: #f8efd9;
+  font: 600 12px "Segoe UI", Tahoma, sans-serif;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pluto-balao { animation: none; }
+  .pluto-mascote { transition: none; }
+}
+
+@media print {
+  .pluto-raiz { display: none !important; }
+  body.pluto-ativo { padding-bottom: 0 !important; }
+}

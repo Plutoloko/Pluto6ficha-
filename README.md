@@ -24,6 +24,20 @@ Criador de fichas standalone para o sistema **PLUTO 6 (Edição Final v5)**, pub
   - **📖 Manual PLUTO 6 (PDF):** manual completo anexado (`manual/PLUTO6-Manual-Edicao-Final-v5.pdf`).
   - **🗺️ Mapa de Arton:** atalho direto para [fichasdenimb.com.br/mapadearton](https://fichasdenimb.com.br/mapadearton).
 
+## Assistente animado (Pluto)
+
+Um mascote no estilo dos assistentes do Windows fica no canto da tela: dá dicas em cada etapa, reage às escolhas, confere a ficha, pesquisa no manual e rola 1d6.
+
+- **Clique** abre o menu · **duplo clique** faz um truque · **botão direito** muda tamanho/dicas/efeitos/sons ou oculta · **arraste** para mover.
+- `mascote/pluto-falas.js` — nome e falas (edite à vontade).
+- `mascote/pluto-mascote.js` — animações e comportamento.
+- `mascote/pluto-magias.js` — primeiras magias em tela cheia e trapalhadas.
+- `mascote/pluto-cenas.js` — demais magias, familiares, fantasminha, grimório e sapo.
+- `mascote/pluto-sons.js` — sons 8 bits gerados na hora (começam desligados).
+- `mascote/pluto-sprites.webp` — quadros 32×32 do personagem.
+- `mascote/pluto-final.js` — cortina final: ao **Salvar em PDF** com a ficha pronta (com nome e sem estourar o orçamento), o Pluto invoca quatro aventureiros, desaparece e eles agradecem. Clique, “Pular” ou Esc encerram.
+- `mascote/pluto-elenco.webp` — quadros 32×32 dos quatro aventureiros.
+
 ## Como usar
 
 - **Online (GitHub Pages):** acesse https://plutoloko.github.io/Pluto6ficha-/

@@ -154,6 +154,15 @@
     } catch {
       /* ignore quota if portrait is huge */
     }
+    avisarMudanca();
+  }
+
+  /** Avisos para o assistente animado (pasta mascote/). */
+  function avisarMudanca() {
+    window.dispatchEvent(new CustomEvent("pluto6:mudou"));
+  }
+  function avisarAssistente(nome, detalhe = {}) {
+    window.dispatchEvent(new CustomEvent("pluto6:evento", { detail: { nome, ...detalhe } }));
   }
 
   const allAdvantages = [...DATA.advantages, ...DATA.extensionAdvantages];
@@ -826,6 +835,8 @@
           state.baseAttrs[k] = (state.baseAttrs[k] || 0) + 1;
           saveState();
           renderAll();
+        } else {
+          avisarAssistente("teto-atributo", { teto: t.tier.attrCap });
         }
       });
     });
@@ -1050,6 +1061,7 @@
           state.disadvantages = state.disadvantages.filter((x) => x.id !== id);
         } else {
           if (cat.kind === "Livre" && freeCount >= 3) {
+            avisarAssistente("limite-desvantagens");
             alert("Limite oficial atingido: máximo de 3 Desvantagens livres por personagem.");
             return;
           }
@@ -1513,6 +1525,7 @@
       state = defaultState();
       saveState();
       renderAll();
+      avisarAssistente("nova-ficha");
     });
   }
 
@@ -1604,6 +1617,7 @@
     a.download = `${slug || "personagem"}.pluto6.json`;
     a.click();
     URL.revokeObjectURL(url);
+    avisarAssistente("exportou");
   }
 
   function importCozyVttJson(file) {
@@ -1641,6 +1655,7 @@
         state = next;
         saveState();
         renderAll();
+        avisarAssistente("importou");
       } catch (err) {
         alert("Não foi possível importar o arquivo JSON: " + err.message);
       }
@@ -1717,7 +1732,83 @@
     renderTopHud();
     renderMainStage();
     renderSidebar();
+    avisarMudanca();
   }
+
+  // Ponte usada pelo assistente animado (mascote/pluto-mascote.js)
+  window.PLUTO6_APP = {
+    getSnapshot() {
+      const t = computeTotals();
+      return {
+        stepId: state.stepId,
+        name: String(state.name || "").trim(),
+        tier: state.tier,
+        tierLabel: t.tier.label,
+        attrCap: t.tier.attrCap,
+        raceId: state.raceId,
+        raceName: t.race.name,
+        racePP: Number(t.race.ppCost) || 0,
+        movY: t.race.movY,
+        affinity: t.race.affinityMult,
+        attrs: t.attrs,
+        baseAttrs: { ...state.baseAttrs },
+        advantages: state.advantages.map((a) => ({
+          id: a.id,
+          name: a.name,
+          racial: !!a.isRacial,
+          choice: a.choiceValue || "",
+          missingChoice: !!getAdvChoiceConfig(a.id) && !a.choiceValue,
+        })),
+        disadvantages: state.disadvantages.map((d) => ({
+          id: d.id,
+          name: d.name,
+          ppGain: d.ppGain,
+          kind: d.kind,
+          missingOption: !d.isRacial && !!disById.get(d.id)?.options?.length && !d.optionId,
+        })),
+        skills: state.skills.map((id) => skillById.get(id)?.name || id),
+        spells: state.spells.map((id) => spellById.get(id)?.name || id),
+        items: state.items.map((id) => itemById.get(id)?.name || id),
+        hasPortrait: !!state.portraitDataUrl,
+        hasBio: Object.values(state.bio || {}).some((v) => String(v).trim()),
+        hasMagic: hasMagicAccess(),
+        totals: t,
+      };
+    },
+    irPara(stepId) {
+      if (!getVisibleSteps().some((s) => s.id === stepId)) return false;
+      state.stepId = stepId;
+      state.search = "";
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return true;
+    },
+    /** Abre a regra no card de descrição e filtra o catálogo da etapa. */
+    mostrar(kind, id) {
+      const [mapa, stepId] = {
+        race: [raceById, "raca"],
+        adv: [advById, "vantagens"],
+        dis: [disById, "desvantagens"],
+        skill: [skillById, "pericias"],
+        spell: [spellById, "magias"],
+        item: [itemById, "itens"],
+      }[kind] || [];
+      const obj = mapa?.get(id);
+      if (!obj) return null;
+      const navegou = getVisibleSteps().some((s) => s.id === stepId);
+      if (navegou) {
+        state.stepId = stepId;
+        state.search = obj.name;
+        state.onlyPinned = false;
+        state.spellSchoolFilter = "Todas";
+      }
+      inspectItem(kind, obj);
+      saveState();
+      renderAll();
+      return { nome: obj.name, navegou };
+    },
+  };
 
   // Global bindings
   document.getElementById("mode-guided").addEventListener("click", () => {
