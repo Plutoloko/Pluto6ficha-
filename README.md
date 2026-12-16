@@ -2,22 +2,29 @@
 
 **PLUTO 6 — Forja de Personagens (Standalone)**
 
-Criador de fichas standalone para o sistema **PLUTO 6 (Edição Final v5)**, pronto para abrir localmente ou publicar no **GitHub Pages**, com exportação em **PDF (A4)** e em **`.pluto6.json`** 100% compatível com o **CozyVTT PLUTO 6**.
+Criador de fichas standalone para o sistema **PLUTO 6 (Edição Final v5)**, publicado online no **GitHub Pages** em 👉 **https://plutoloko.github.io/Pluto6ficha-/**, com impressão formatada em **PDF (A4)** e exportação **`.pluto6.json`** 100% compatível com o **CozyVTT PLUTO 6**.
 
 ## Recursos
 
 - **Modo Guiado (estilo Morrowind / Skyrim):** fluxo narrativo passo a passo (Patamar/PP + Portrait → Raça / Vantagem Única → Características → Vantagens → Desvantagens → Perícias → Grimório condicional → Equipamentos → História & Personalidade → Ficha Final).
-- **Modo Livre (Direto na Ficha):** alterne a qualquer momento para editar qualquer seção diretamente.
-- **Catálogos Oficiais Completos:** 55 Raças (com bônus automáticos e poderes raciais), 71 Vantagens + variações de Ataque Especial, 23 Desvantagens, 14 Perícias com manobras táticas, 291 Magias do Grimório, 247 Itens e 8 Familiares oficiais.
-- **Pinar (`📌`) + Card de Descrição:** consulte a regra oficial de qualquer item antes de escolher e pine seus favoritos.
-- **Portrait + História & Personalidade:** envie a imagem do personagem e registre aparência, personalidade, vínculos e histórico.
-- **Exportação dupla:**
-  - **🖨️ Salvar em PDF (A4):** ficha formatada para impressão/consulta na mesa.
-  - **🎮 Exportar `.pluto6.json`:** compatível com o schema `TokenSheetBundle` do CozyVTT (inclui **📂 Importar JSON** para retomar edições).
-- **Manual Oficial anexado:** disponível diretamente pelo botão **📖 Manual PLUTO 6 (PDF)** (`manual/PLUTO6-Manual-Edicao-Final-v5.pdf`).
-- **Extra — Mapa de Arton:** atalho direto no topo (**🗺️ Mapa de Arton**) para [fichasdenimb.com.br/mapadearton](https://fichasdenimb.com.br/mapadearton).
+- **Modo Livre (Direto na Ficha):** alterne a qualquer momento para editar qualquer aba diretamente.
+- **Catálogos Oficiais Completos (`pluto6-data.js`):**
+  - **55 Raças** (bônus automáticos de características, `Mov` base `Y`, Afinidade Mágica `R×2/3/4/5` e bloco de **Poderes Raciais**).
+  - **71 Vantagens + 11 variações de Ataque Especial** (com seletores de Elemento em *Afinidade Elemental*, Escola em *Arcano*, tipo em *Armadura Extra*, terreno em *Arena* e espécie em *Familiar*).
+  - **23 Desvantagens** com **seletor de variante** (ex.: *Insano: Fantasia, Paranoico, Cleptomaníaco...*) e limite oficial de 3 livres.
+  - **14 Perícias** com manobras táticas oficiais.
+  - **291 Magias** do Grimório (com filtro por escola e slots diários) + **247 Itens** + **8 Familiares oficiais**.
+- **Pinar (`📌`) + Card de Descrição:** consulte a regra oficial de qualquer item antes de escolher e pine seus favoritos na lateral.
+- **Cálculos Automáticos na Ficha:** PP gastos/restantes, `PV`, `PM`, **LMT** (`max(1, R × Afinidade)`), **Movimento** (`Y + H + bônus` em casas e metros), `FA Corpo (1c)`, `FA Dist (PdF + 2c)`, `FD Base`, `Esquiva`, `Iniciativa` e `Slots/Dia`.
+- **Portrait + Dossiê Narrativo:** upload de imagem do personagem + campos de **Aparência Física, Personalidade, Ideais/Vínculos, História/Background e Anotações**.
+- **PDF (A4) de Mesa & Exportação CozyVTT:**
+  - **🖨️ Salvar em PDF (A4):** ficha mecânica compacta com medalhões de características + página dedicada para o Dossiê Narrativo (marque *Gráficos de plano de fundo* ao imprimir).
+  - **🎮 Exportar `.pluto6.json`:** schema `TokenSheetBundle` compatível com o CozyVTT PLUTO 6 + **📂 Importar JSON** para retomar edições.
+- **Extras no Topo:**
+  - **📖 Manual PLUTO 6 (PDF):** manual completo anexado (`manual/PLUTO6-Manual-Edicao-Final-v5.pdf`).
+  - **🗺️ Mapa de Arton:** atalho direto para [fichasdenimb.com.br/mapadearton](https://fichasdenimb.com.br/mapadearton).
 
 ## Como usar
 
-1. Abra `index.html` diretamente no navegador, **ou**
-2. Publique este repositório no **GitHub Pages** (`Settings → Pages → Branch: main / root`).
+- **Online (GitHub Pages):** acesse https://plutoloko.github.io/Pluto6ficha-/
+- **Localmente:** abra `index.html` diretamente em qualquer navegador moderno (sem servidor necessário).
