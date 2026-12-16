@@ -567,6 +567,18 @@
     }
   }
 
+  function refocusSearch(body, selector, pos) {
+    const el = body.querySelector(selector);
+    if (!el) return;
+    el.focus();
+    const p = typeof pos === "number" ? pos : el.value.length;
+    try {
+      el.setSelectionRange(p, p);
+    } catch {
+      /* ignore non-selectable inputs */
+    }
+  }
+
   function renderStageRaca(body) {
     const q = (state.search || "").toLowerCase().trim();
     const list = DATA.races.filter((r) => !q || `${r.name} ${r.category || ""} ${r.racialAdvantage || ""} ${r.desc || ""}`.toLowerCase().includes(q));
@@ -621,9 +633,10 @@
     `;
 
     body.querySelector("#race-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStageRaca(body);
-      body.querySelector("#race-search").focus();
+      refocusSearch(body, "#race-search", pos);
     });
     body.querySelectorAll("[data-race-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
@@ -811,9 +824,10 @@
     `;
 
     body.querySelector("#adv-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStageVantagens(body);
-      body.querySelector("#adv-search").focus();
+      refocusSearch(body, "#adv-search", pos);
     });
     body.querySelectorAll("[data-adv-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
@@ -900,9 +914,10 @@
     `;
 
     body.querySelector("#dis-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStageDesvantagens(body);
-      body.querySelector("#dis-search").focus();
+      refocusSearch(body, "#dis-search", pos);
     });
     body.querySelectorAll("[data-dis-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
@@ -968,9 +983,10 @@
       </div>
     `;
     body.querySelector("#sk-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStagePericias(body);
-      body.querySelector("#sk-search").focus();
+      refocusSearch(body, "#sk-search", pos);
     });
     body.querySelectorAll("[data-sk-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
@@ -1040,9 +1056,10 @@
       ${list.length > 120 ? `<div style="margin-top:6px;font-size:11px;color:var(--ink-muted)">Mostrando 120 de ${list.length} magias — use a busca acima para filtrar.</div>` : ""}
     `;
     body.querySelector("#sp-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStageMagias(body);
-      body.querySelector("#sp-search").focus();
+      refocusSearch(body, "#sp-search", pos);
     });
     body.querySelector("#sp-school").addEventListener("change", (e) => {
       state.spellSchoolFilter = e.target.value;
@@ -1102,9 +1119,10 @@
       </div>
     `;
     body.querySelector("#it-search").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
       state.search = e.target.value;
       renderStageItens(body);
-      body.querySelector("#it-search").focus();
+      refocusSearch(body, "#it-search", pos);
     });
     body.querySelectorAll("[data-it-card]").forEach((el) => {
       el.addEventListener("click", (ev) => {
