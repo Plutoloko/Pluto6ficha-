@@ -887,6 +887,34 @@
       <div class="notice-box">
         Desvantagens livres na ficha: <strong>${freeCount}/3</strong> (limite oficial do PLUTO 6). Cada desvantagem adiciona seu crédito em PP ao seu orçamento total.
       </div>
+      ${
+        state.disadvantages.length > 0
+          ? `<div class="racial-powers-box" style="margin-top:0;margin-bottom:12px;">
+              <h4>⚠️ Desvantagens na Ficha (${state.disadvantages.length})</h4>
+              ${state.disadvantages
+                .map((d, idx) => {
+                  const baseCat = disById.get(d.id);
+                  const opts = baseCat?.options || [];
+                  return `<div style="margin-top:6px;">
+                    <strong>${esc(d.name)}</strong> (+${d.ppGain} PP)
+                    <button type="button" class="btn btn-light btn-sm" style="margin-left:6px;" data-rem-dis="${idx}">Remover</button>
+                    ${
+                      opts.length > 0
+                        ? `<div class="inline-choice">
+                            <span>Variante:</span>
+                            <select data-dis-opt="${idx}">
+                              <option value="">— Escolher variante —</option>
+                              ${opts.map((op) => `<option value="${esc(op.id)}" ${d.optionId === op.id ? "selected" : ""}>${esc(op.name)} (+${op.ppGain} PP)</option>`).join("")}
+                            </select>
+                          </div>`
+                        : ""
+                    }
+                  </div>`;
+                })
+                .join("")}
+            </div>`
+          : ""
+      }
       <div class="catalog-toolbar">
         <div class="field" style="flex:1;">
           <input id="dis-search" type="search" placeholder="Buscar Desvantagem..." value="${esc(state.search)}" />
@@ -949,6 +977,35 @@
       btn.addEventListener("click", () => {
         const d = disById.get(btn.dataset.pinDis);
         if (d) togglePin("dis", d.id, d.name);
+      });
+    });
+    body.querySelectorAll("[data-rem-dis]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.disadvantages.splice(Number(btn.dataset.remDis), 1);
+        saveState();
+        renderAll();
+      });
+    });
+    body.querySelectorAll("[data-dis-opt]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.disOpt);
+        const entry = state.disadvantages[idx];
+        const baseCat = entry ? disById.get(entry.id) : null;
+        if (!entry || !baseCat?.options) return;
+        const chosen = baseCat.options.find((op) => op.id === sel.value);
+        if (chosen) {
+          entry.optionId = chosen.id;
+          entry.name = `${baseCat.name}: ${chosen.name}`;
+          entry.ppGain = chosen.ppGain;
+          entry.description = chosen.description;
+        } else {
+          entry.optionId = "";
+          entry.name = baseCat.name;
+          entry.ppGain = baseCat.ppGain;
+          entry.description = baseCat.description;
+        }
+        saveState();
+        renderAll();
       });
     });
   }
@@ -1200,66 +1257,72 @@
 
       <article class="sheet-preview">
         <div class="sheet-header">
-          <div class="portrait-preview" style="width:96px;height:96px;">
+          <div class="portrait-preview" style="width:92px;height:92px;">
             ${state.portraitDataUrl ? `<img src="${state.portraitDataUrl}" alt="Portrait" />` : "🧙"}
           </div>
-          <div style="flex:1;">
-            <h2 style="margin:0;font-family:Georgia,serif;font-size:24px;">${esc(state.name || "Personagem Sem Nome")}</h2>
-            <div style="font-size:13px;color:var(--ink-muted);margin-top:2px;">
-              <strong>Raça:</strong> ${esc(t.race.name)} · <strong>Patamar:</strong> ${esc(state.tier)} · <strong>Escala:</strong> ${esc(state.powerScale)}
-            </div>
-            <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">
-              <strong>Jogador:</strong> ${esc(state.player || "—")} · <strong>Arquétipo:</strong> ${esc(state.archetype || "—")} · <strong>PP:</strong> ${t.spent}/${t.budget}
+          <div style="flex:1;min-width:0;">
+            <h2 style="margin:0;font-family:Georgia,serif;font-size:23px;color:#241911;">${esc(state.name || "Personagem Sem Nome")}</h2>
+            <div class="sheet-meta-pills">
+              <span class="sheet-meta-pill"><strong>Raça:</strong> ${esc(t.race.name)}</span>
+              <span class="sheet-meta-pill"><strong>Patamar:</strong> ${esc(state.tier)}</span>
+              <span class="sheet-meta-pill"><strong>Escala:</strong> ${esc(state.powerScale)}</span>
+              <span class="sheet-meta-pill"><strong>Arquétipo:</strong> ${esc(state.archetype || "—")}</span>
+              <span class="sheet-meta-pill"><strong>Jogador:</strong> ${esc(state.player || "—")}</span>
+              <span class="sheet-meta-pill"><strong>PP:</strong> ${t.spent}/${t.budget}</span>
             </div>
           </div>
         </div>
 
-        <div class="sheet-section">
+        <div class="sheet-section" style="margin-top:8px;">
           <h3>Características &amp; Combate (1d6)</h3>
-          <table class="sheet-table">
-            <thead>
-              <tr>
-                <th>F</th><th>H</th><th>R</th><th>A</th><th>PdF</th>
-                <th>PV</th><th>PM</th><th>LMT</th><th>Mov</th>
-                <th>FA Corpo</th><th>FA Dist</th><th>FD</th><th>Esq</th><th>Inic</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="font-family:Consolas,monospace;font-weight:700;">
-                <td>${t.attrs.F}</td><td>${t.attrs.H}</td><td>${t.attrs.R}</td><td>${t.attrs.A}</td><td>${t.attrs.PdF}</td>
-                <td>${t.maxPV}</td><td>${t.maxPM}</td><td>${t.lmt}</td><td>${t.movC}c</td>
-                <td>${t.faMelee}+1d6</td><td>${t.faRanged}+1d6</td><td>${t.fdBase}+1d6</td><td>${t.esquivaBase}</td><td>${t.inicBase}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="sheet-attrs-strip">
+            <div class="sheet-attr-medallion"><div class="k">Força (F)</div><div class="v">${t.attrs.F}</div></div>
+            <div class="sheet-attr-medallion"><div class="k">Habilidade (H)</div><div class="v">${t.attrs.H}</div></div>
+            <div class="sheet-attr-medallion"><div class="k">Resistência (R)</div><div class="v">${t.attrs.R}</div></div>
+            <div class="sheet-attr-medallion"><div class="k">Armadura (A)</div><div class="v">${t.attrs.A}</div></div>
+            <div class="sheet-attr-medallion"><div class="k">Poder de Fogo</div><div class="v">${t.attrs.PdF}</div></div>
+          </div>
+          <div class="sheet-combat-strip">
+            <div class="sheet-combat-cell"><div class="k">PV Máximo</div><div class="v">${t.maxPV}</div></div>
+            <div class="sheet-combat-cell"><div class="k">PM Máximo</div><div class="v">${t.maxPM}</div></div>
+            <div class="sheet-combat-cell"><div class="k">LMT (PM/Turno)</div><div class="v">${t.lmt}</div></div>
+            <div class="sheet-combat-cell"><div class="k">Movimento</div><div class="v">${t.movC}c (${t.movC * 2}m)</div></div>
+            <div class="sheet-combat-cell"><div class="k">Esquiva / Inic</div><div class="v">${t.esquivaBase} / ${t.inicBase}</div></div>
+            <div class="sheet-combat-cell"><div class="k">FA Corpo (1c)</div><div class="v">${t.faMelee}+1d6</div></div>
+            <div class="sheet-combat-cell"><div class="k">FA Dist (${Math.max(2, t.attrs.PdF + 2)}c)</div><div class="v">${t.faRanged}+1d6</div></div>
+            <div class="sheet-combat-cell"><div class="k">FD Base (A+H)</div><div class="v">${t.fdBase}+1d6</div></div>
+            <div class="sheet-combat-cell"><div class="k">Dano F / PdF</div><div class="v">${esc(state.damageTypeF)} / ${esc(state.damageTypePdF)}</div></div>
+            <div class="sheet-combat-cell"><div class="k">Slots Magia/Dia</div><div class="v">${t.dailySlots}</div></div>
+          </div>
         </div>
 
         <div class="sheet-section">
           <h3>Poderes Raciais (${esc(t.race.name)})</h3>
-          <p style="font-size:12.5px;margin:4px 0;"><strong>${esc(t.race.racialAdvantage)}:</strong> ${esc(t.race.desc)}</p>
+          <div class="sheet-racial-box">
+            <strong>${esc(t.race.racialAdvantage)}:</strong> ${esc(t.race.desc)}
+          </div>
         </div>
 
-        <div class="grid-2">
-          <div class="sheet-section">
-            <h3>Vantagens (${state.advantages.length})</h3>
-            ${
-              state.advantages.length === 0
-                ? `<p style="font-size:12px;color:var(--ink-muted)">Nenhuma vantagem comprada.</p>`
-                : `<table class="sheet-table"><tbody>${state.advantages
-                    .map((a) => `<tr><td><strong>${esc(a.name)}</strong> (${a.ppCost} PP)<br/><span style="font-size:11px;color:#555;">${esc(a.variation || a.description || "")}</span></td></tr>`)
-                    .join("")}</tbody></table>`
-            }
-          </div>
-          <div class="sheet-section">
-            <h3>Desvantagens (${state.disadvantages.length})</h3>
-            ${
-              state.disadvantages.length === 0
-                ? `<p style="font-size:12px;color:var(--ink-muted)">Nenhuma desvantagem.</p>`
-                : `<table class="sheet-table"><tbody>${state.disadvantages
-                    .map((d) => `<tr><td><strong>${esc(d.name)}</strong> (+${d.ppGain} PP)<br/><span style="font-size:11px;color:#555;">${esc(d.description || "")}</span></td></tr>`)
-                    .join("")}</tbody></table>`
-            }
-          </div>
+        <div class="sheet-section">
+          <h3>Vantagens (${state.advantages.length})</h3>
+          ${
+            state.advantages.length === 0
+              ? `<p style="font-size:11.5px;color:var(--ink-muted);margin:2px 0;">Nenhuma vantagem comprada.</p>`
+              : `<table class="sheet-table"><tbody>${state.advantages
+                  .map((a) => `<tr><td style="width:28%;"><strong>${esc(a.name)}</strong> (${a.ppCost} PP)</td><td>${esc(a.variation || a.description || "")}</td></tr>`)
+                  .join("")}</tbody></table>`
+          }
+        </div>
+
+        <div class="sheet-section">
+          <h3>Desvantagens (${state.disadvantages.length})</h3>
+          ${
+            state.disadvantages.length === 0
+              ? `<p style="font-size:11.5px;color:var(--ink-muted);margin:2px 0;">Nenhuma desvantagem.</p>`
+              : `<table class="sheet-table"><tbody>${state.disadvantages
+                  .map((d) => `<tr><td style="width:28%;"><strong>${esc(d.name)}</strong> (+${d.ppGain} PP)</td><td>${esc(d.description || "")}</td></tr>`)
+                  .join("")}</tbody></table>`
+          }
         </div>
 
         ${
@@ -1267,7 +1330,7 @@
             ? `<div class="sheet-section">
                 <h3>Perícias &amp; Manobras (${skillsObjs.length})</h3>
                 <table class="sheet-table">
-                  <thead><tr><th>Perícia</th><th>Manobra Tática</th><th>Ação / Alvo</th></tr></thead>
+                  <thead><tr><th style="width:20%;">Perícia</th><th>Manobra Tática</th><th style="width:18%;">Ação / Alvo</th></tr></thead>
                   <tbody>
                     ${skillsObjs.map((s) => `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.maneuver)} — ${esc(s.description)}</td><td>${esc(s.actionType)} (${esc(s.target)})</td></tr>`).join("")}
                   </tbody>
@@ -1281,7 +1344,7 @@
             ? `<div class="sheet-section">
                 <h3>Grimório (${spellsObjs.length} magias · ${t.dailySlots} slots/dia)</h3>
                 <table class="sheet-table">
-                  <thead><tr><th>Magia</th><th>Escola / PM</th><th>Ação · Alcance · Duração</th><th>Resumo</th></tr></thead>
+                  <thead><tr><th style="width:20%;">Magia</th><th style="width:14%;">Escola / PM</th><th style="width:22%;">Ação · Alcance · Duração</th><th>Resumo</th></tr></thead>
                   <tbody>
                     ${spellsObjs
                       .map(
@@ -1305,22 +1368,21 @@
                 <h3>Equipamentos &amp; Itens (${itemsObjs.length})</h3>
                 <table class="sheet-table">
                   <tbody>
-                    ${itemsObjs.map((it) => `<tr><td><strong>${esc(it.name)}</strong></td><td>${esc(it.effect || it.description || "")}</td></tr>`).join("")}
+                    ${itemsObjs.map((it) => `<tr><td style="width:28%;"><strong>${esc(it.name)}</strong></td><td>${esc(it.effect || it.description || "")}</td></tr>`).join("")}
                   </tbody>
                 </table>
               </div>`
             : ""
         }
 
-        <div class="sheet-section">
-          <h3>História, Aparência &amp; Personalidade</h3>
-          <div class="grid-2" style="font-size:12.5px;">
-            <div><strong>Aparência:</strong><p style="margin:3px 0 8px;white-space:pre-line;">${esc(state.bio.appearance || "—")}</p></div>
-            <div><strong>Personalidade:</strong><p style="margin:3px 0 8px;white-space:pre-line;">${esc(state.bio.personality || "—")}</p></div>
-          </div>
-          <div style="font-size:12.5px;"><strong>Ideais &amp; Vínculos:</strong><p style="margin:3px 0 8px;white-space:pre-line;">${esc(state.bio.bonds || "—")}</p></div>
-          <div style="font-size:12.5px;"><strong>História / Background:</strong><p style="margin:3px 0 8px;white-space:pre-line;">${esc(state.bio.backstory || "—")}</p></div>
-          ${state.bio.notes ? `<div style="font-size:12.5px;"><strong>Anotações:</strong><p style="margin:3px 0;white-space:pre-line;">${esc(state.bio.notes)}</p></div>` : ""}
+        <div class="sheet-section sheet-page-bio">
+          <h3>Dossiê do Personagem — Aparência, Personalidade &amp; História</h3>
+          ${state.bio.appearance ? `<div class="bio-block"><h4>Aparência Física</h4><p>${esc(state.bio.appearance)}</p></div>` : ""}
+          ${state.bio.personality ? `<div class="bio-block"><h4>Personalidade, Temperamento &amp; Manias</h4><p>${esc(state.bio.personality)}</p></div>` : ""}
+          ${state.bio.bonds ? `<div class="bio-block"><h4>Ideais, Juramentos &amp; Vínculos</h4><p>${esc(state.bio.bonds)}</p></div>` : ""}
+          ${state.bio.backstory ? `<div class="bio-block"><h4>História / Background</h4><p>${esc(state.bio.backstory)}</p></div>` : ""}
+          ${state.bio.notes ? `<div class="bio-block"><h4>Anotações Adicionais de Mesa</h4><p>${esc(state.bio.notes)}</p></div>` : ""}
+          ${!state.bio.appearance && !state.bio.personality && !state.bio.bonds && !state.bio.backstory && !state.bio.notes ? `<p style="font-size:11.5px;color:var(--ink-muted);">Nenhuma informação narrativa preenchida.</p>` : ""}
         </div>
       </article>
     `;
