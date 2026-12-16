@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLUTO 6 — Criador de Fichas Oficial (Standalone)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-crest" aria-hidden="true">🎲</div>
+      <div>
+        <h1 class="brand-title">PLUTO 6 — Forja de Personagens</h1>
+        <div class="brand-sub">Criador Standalone Oficial · Compatível com CozyVTT &amp; PDF A4</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="./manual/PLUTO6-Manual-Edicao-Final-v5.pdf" target="_blank" rel="noopener">
+        📖 Manual PLUTO 6 (PDF)
+      </a>
+      <label class="btn" title="Carregar uma ficha .pluto6.json já salva">
+        📂 Importar JSON
+        <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+      </label>
+      <button type="button" id="btn-export-json" class="btn btn-gold" title="Exporta no formato exato do CozyVTT">
+        🎮 Exportar p/ Jogo (.json)
+      </button>
+      <button type="button" id="btn-print-pdf" class="btn btn-primary" title="Salva ou imprime a ficha formatada em PDF A4">
+        🖨️ Salvar em PDF
+      </button>
+    </div>
+  </header>
+
+  <section class="mode-bar">
+    <div class="mode-switch" role="tablist" aria-label="Modo de criação">
+      <button type="button" id="mode-guided" class="active" role="tab" aria-selected="true">
+        🧭 Modo Guiado (Morrowind / Skyrim)
+      </button>
+      <button type="button" id="mode-free" role="tab" aria-selected="false">
+        📜 Modo Livre (Direto na Ficha)
+      </button>
+    </div>
+    <div class="pp-hud" id="pp-hud" aria-live="polite"></div>
+  </section>
+
+  <nav class="stepper" id="stepper" aria-label="Etapas da criação"></nav>
+
+  <main class="workspace">
+    <section class="parchment-card">
+      <div class="story-banner" id="story-banner"></div>
+      <div class="card-body" id="stage-body"></div>
+      <div class="wizard-footer" id="wizard-footer"></div>
+    </section>
+
+    <aside class="sidebar-stack">
+      <section class="inspector-card" id="inspector-card" aria-live="polite"></section>
+      <section class="pinned-panel" id="pinned-panel"></section>
+    </aside>
+  </main>
+
+  <script src="./pluto6-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
