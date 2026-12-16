@@ -34,7 +34,7 @@ Um mascote no estilo dos assistentes do Windows fica no canto da tela: dá dicas
 - `mascote/pluto-magias.js` — primeiras magias em tela cheia e trapalhadas.
 - `mascote/pluto-cenas.js` — demais magias, familiares, fantasminha, grimório e sapo.
 - `mascote/pluto-sons.js` — sons 8 bits gerados na hora (começam desligados).
-- `mascote/pluto-sprites.webp` — quadros 32×32 do personagem.
+- `mascote/pluto-sprites.webp` — quadros 32×32 do personagem, em três fases empilhadas (as estrelas da roupa cintilam).
 - `mascote/pluto-final.js` — cortina final: ao **Salvar em PDF** com a ficha pronta (com nome e sem estourar o orçamento), o Pluto invoca quatro aventureiros, desaparece e eles agradecem. Clique, “Pular” ou Esc encerram.
 - `mascote/pluto-elenco.webp` — quadros 32×32 dos quatro aventureiros.
 

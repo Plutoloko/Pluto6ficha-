@@ -215,7 +215,7 @@
       visivel: (no) => visivel(no),
       tremer: (no) => tremer(no),
       calmo: () => reduzMovimento.matches,
-      sprite: (c, f, x, y, w, h) => c.drawImage(sprites, f.sx, f.sy, T, T, Math.round(x), Math.round(y), w, h),
+      sprite: (c, f, x, y, w, h) => c.drawImage(folha, f.sx, f.sy, T, T, Math.round(x), Math.round(y), w, h),
       botoes: (areas, aoClicar) => criarBotoes(areas, aoClicar),
       limparBotoes: () => limparBotoes(),
       balao: { centro: () => centroDoBalao(), puxar: (x, y, ms) => puxarBalao(x, y, ms) },
@@ -268,8 +268,23 @@
   const pctx = palco.getContext("2d");
   const sprites = new Image();
 
+  // A folha traz três fases empilhadas; as estrelas da roupa cintilam trocando de fase.
+  // Só se copia pixel (sem ler), então continua funcionando direto do arquivo (file://).
+  const folha = el("canvas", "", { width: "416", height: "128" });
+  const fctx = folha.getContext("2d");
+  let fase = -1;
+  function cintilar(agora) {
+    // conta as fases pela altura: se o navegador guardou a folha antiga (uma só), nada some
+    const fases = Math.max(1, Math.floor(sprites.naturalHeight / folha.height));
+    const nova = reduzMovimento.matches ? 0 : Math.floor(agora / 520) % fases;
+    if (nova === fase) return;
+    fase = nova;
+    fctx.clearRect(0, 0, folha.width, folha.height);
+    fctx.drawImage(sprites, 0, fase * folha.height, folha.width, folha.height, 0, 0, folha.width, folha.height);
+  }
+
   // cortina final (ao salvar o PDF)
-  const FINAL = window.PLUTO_FINAL({ raiz, atlas: sprites, Q, elencoUrl: ELENCO_URL, som, textos: FALAS.final });
+  const FINAL = window.PLUTO_FINAL({ raiz, atlas: folha, Q, elencoUrl: ELENCO_URL, som, textos: FALAS.final });
   let ausente = false; // o Pluto se desfez no fim do espetáculo
   let estreia = 0; // apresentação marcada, esperando a janela de impressão fechar
   const emCena = () => !!estreia || FINAL.ativo();
@@ -495,14 +510,14 @@
       if (passo.alfa !== undefined) ctx.globalAlpha = passo.alfa;
       if (passo.respira) {
         // só o tronco sobe e desce; os pés ficam no chão
-        ctx.drawImage(sprites, f.sx, f.sy, T, 26, dx, y + 1, w, 26);
-        ctx.drawImage(sprites, f.sx, f.sy + 26, T, 6, dx, y + 26, w, 6);
+        ctx.drawImage(folha, f.sx, f.sy, T, 26, dx, y + 1, w, 26);
+        ctx.drawImage(folha, f.sx, f.sy + 26, T, 6, dx, y + 26, w, 6);
       } else {
-        ctx.drawImage(sprites, f.sx, f.sy, T, T, dx, y, w, h);
+        ctx.drawImage(folha, f.sx, f.sy, T, T, dx, y, w, h);
       }
       if (passo.mascara) {
         ctx.globalAlpha = 1;
-        ctx.drawImage(sprites, BLOCO.pisca * T, 2 * T, T, T, dx, y, w, h);
+        ctx.drawImage(folha, BLOCO.pisca * T, 2 * T, T, T, dx, y, w, h);
       }
       ctx.restore();
     }
@@ -586,6 +601,7 @@
     const dt = Math.min(80, agora - antes);
     antes = agora;
     relogio += dt;
+    cintilar(relogio);
 
     if (atual) {
       atual.t += dt;
@@ -1410,6 +1426,7 @@
   }
 
   function iniciar() {
+    cintilar(0);
     etapasVistas.add(anterior.stepId);
     posicionarBoneco();
     if (prefs.oculto) {
