@@ -1,6 +1,5 @@
 /* ==========================================================================
-   PLUTO — assistente animado da Forja de Personagens, no estilo dos
-   assistentes do Windows (clipe, cachorro da busca etc.).
+   PLUTO — assistente animado da Forja de Personagens.
 
    Depende de: pluto-falas.js, pluto-magias.js, pluto-sprites.webp e da ponte
    window.PLUTO6_APP criada no final do app.js. Não altera a ficha do jogador.
@@ -767,7 +766,7 @@
     posicionarBalao();
     leitor.textContent = [titulo, texto].filter(Boolean).join(" ");
 
-    // efeito de "digitando", como nos assistentes antigos
+    // efeito de "digitando"
     if (corpo && !semDigitar && !reduzMovimento.matches) {
       corpo.style.minHeight = `${corpo.offsetHeight}px`;
       let n = 0;
@@ -1039,7 +1038,7 @@
     item("Ocultar", ocultar);
 
     menu.hidden = false;
-    // como no Windows: perto da borda, o menu abre para o outro lado do cursor
+    // perto da borda, o menu abre para o outro lado do cursor
     const w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.left = `${Math.max(4, x + w > window.innerWidth - 4 ? x - w : x)}px`;
     menu.style.top = `${Math.max(4, y + h > window.innerHeight - 4 ? y - h : y)}px`;
