@@ -232,13 +232,6 @@ html, body {
   padding: 18px 22px;
   border-bottom: 2px solid var(--gold);
 }
-.story-kicker {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--gold-light);
-  font-weight: 700;
-}
 .story-title {
   margin: 4px 0 6px;
   font-family: Georgia, "Palatino Linotype", serif;

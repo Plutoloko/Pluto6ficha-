@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLUTO 6 — Criador de Fichas Oficial (Standalone)</title>
+  <title>PLUTO 6 — Criador de Fichas</title>
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./mascote/pluto-mascote.css" />
 </head>
@@ -13,7 +13,7 @@
       <div class="brand-crest" aria-hidden="true">🎲</div>
       <div>
         <h1 class="brand-title">PLUTO 6 — Forja de Personagens</h1>
-        <div class="brand-sub">Criador Standalone Oficial · Compatível com CozyVTT &amp; PDF A4</div>
+        <div class="brand-sub">Monte sua ficha, salve em PDF ou leve para o CozyVTT</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -27,7 +27,7 @@
         📂 Importar JSON
         <input id="import-json-input" type="file" accept=".json,application/json" hidden />
       </label>
-      <button type="button" id="btn-export-json" class="btn btn-gold" title="Exporta no formato exato do CozyVTT">
+      <button type="button" id="btn-export-json" class="btn btn-gold" title="Gera o arquivo para usar no CozyVTT">
         🎮 Exportar p/ Jogo (.json)
       </button>
       <button type="button" id="btn-print-pdf" class="btn btn-primary" title="Salva ou imprime a ficha formatada em PDF A4">
@@ -39,7 +39,7 @@
   <section class="mode-bar">
     <div class="mode-switch" role="tablist" aria-label="Modo de criação">
       <button type="button" id="mode-guided" class="active" role="tab" aria-selected="true">
-        🧭 Modo Guiado (Morrowind / Skyrim)
+        🧭 Modo Guiado
       </button>
       <button type="button" id="mode-free" role="tab" aria-selected="false">
         📜 Modo Livre (Direto na Ficha)

@@ -30,49 +30,42 @@
     {
       id: "destino",
       label: "1. Destino & PP",
-      kicker: "Capítulo I · O Chamado",
       title: "Quem é você e qual o peso do seu destino?",
       quote: "“Antes de empunhar lâmina ou conjurar o primeiro selo, diga seu nome, seu patamar de poder e o rosto que o mundo verá.”",
     },
     {
       id: "raca",
       label: "2. Raça (Vant. Única)",
-      kicker: "Capítulo II · Sangue & Origem",
       title: "Qual linhagem corre em suas veias?",
       quote: "“Sua Vantagem Única molda seu movimento, sua afinidade com a mana e os poderes inatos que já nascem com você.”",
     },
     {
       id: "atributos",
       label: "3. Características",
-      kicker: "Capítulo III · Corpo, Mente & Espírito",
       title: "Como você forjou suas 5 Características?",
       quote: "“Força, Habilidade, Resistência, Armadura e Poder de Fogo definem sua vida, sua mana, sua esquiva e seu ritmo em combate.”",
     },
     {
       id: "vantagens",
       label: "4. Vantagens",
-      kicker: "Capítulo IV · Dons & Poderes",
       title: "Quais dons extraordinários distinguem sua lenda?",
-      quote: "“Clique em qualquer vantagem para ler a regra oficial à direita e use 📌 para pinar suas favoritas na ficha.”",
+      quote: "“Clique em qualquer vantagem para ler a regra à direita e use 📌 para pinar suas favoritas na ficha.”",
     },
     {
       id: "desvantagens",
       label: "5. Desvantagens",
-      kicker: "Capítulo V · Cicatrizes & Limites",
       title: "Que fardos ou fraquezas acompanham sua jornada?",
       quote: "“Até 3 Desvantagens livres concedem PP extras para investir em atributos, vantagens, perícias ou magias.”",
     },
     {
       id: "pericias",
       label: "6. Perícias",
-      kicker: "Capítulo VI · Ofícios & Manobras",
       title: "Em quais artes e manobras você foi treinado?",
       quote: "“Cada Perícia libera manobras táticas reais em combate e +2 nos testes correspondentes.”",
     },
     {
       id: "magias",
       label: "7. Grimório",
-      kicker: "Capítulo VII · Artes Arcanas",
       title: "Quais magias habitam seu Grimório?",
       quote: "“Você despertou uma escola de Magia ou Superpoder — escolha e pine os feitiços que levará preparados para a aventura.”",
       conditional: true,
@@ -80,21 +73,18 @@
     {
       id: "itens",
       label: "8. Equipamentos",
-      kicker: "Capítulo VIII · Bolsa & Arsenal",
       title: "O que você carrega na mochila e no cinto?",
-      quote: "“Armas, armaduras, poções e artefatos oficiais do manual prontos para consulta e uso no VTT.”",
+      quote: "“Armas, armaduras, poções e artefatos do manual, prontos para consultar e usar.”",
     },
     {
       id: "historia",
       label: "9. História & Personalidade",
-      kicker: "Capítulo IX · Crônica Pessoal",
       title: "Qual história o mundo contará sobre você?",
       quote: "“Registre sua aparência, personalidade, vínculos e passado — tudo sairá formatado na ficha final e no PDF.”",
     },
     {
       id: "ficha",
       label: "10. Ficha Final & PDF",
-      kicker: "Capítulo X · Registro Oficial",
       title: "Sua Ficha PLUTO 6 está pronta para a mesa",
       quote: "“Confira todos os valores, salve em PDF A4 para impressão ou exporte em .pluto6.json para importar direto no CozyVTT.”",
     },
@@ -357,7 +347,7 @@
         kind: "Desvantagem",
         title: item.name,
         tags: [`+${item.ppGain} PP`, item.kind || "Livre"],
-        description: item.description || "Desvantagem oficial do manual PLUTO 6.",
+        description: item.description || "Desvantagem do manual PLUTO 6.",
       };
     } else if (kind === "skill") {
       state.inspected = {
@@ -444,7 +434,7 @@
       insp.innerHTML = `
         <div class="inspector-head">
           <span class="inspector-badge">Card de Descrição · PLUTO 6</span>
-          <h3 class="inspector-title">Consulta Oficial do Manual</h3>
+          <h3 class="inspector-title">Consulta do Manual</h3>
         </div>
         <div class="inspector-body">
           <div class="inspector-text">Clique em qualquer <strong>Raça, Vantagem, Desvantagem, Perícia, Magia ou Item</strong> para ver aqui a descrição completa do Manual PLUTO 6 (v5) com custos, fórmulas e efeitos mecânicos.\n\nUse o botão <strong>📌 Pinar</strong> para guardar favoritos e consultá-los a qualquer momento.</div>
@@ -593,7 +583,7 @@
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
 
-  /** Extrai vantagens e desvantagens raciais gratuitas (0 PP) citadas no pacote oficial da raca. */
+  /** Extrai vantagens e desvantagens raciais gratuitas (0 PP) citadas no pacote da raca. */
   function syncRacialTraitsForRace(race) {
     // Remove raciais anteriores preservando tudo que o jogador comprou manualmente
     state.advantages = state.advantages.filter((a) => !a.isRacial);
@@ -981,7 +971,7 @@
 
     body.innerHTML = `
       <div class="notice-box">
-        Desvantagens livres na ficha: <strong>${freeCount}/3</strong> (limite oficial do PLUTO 6). Cada desvantagem adiciona seu crédito em PP ao seu orçamento total.
+        Desvantagens livres na ficha: <strong>${freeCount}/3</strong> (limite do PLUTO 6). Cada desvantagem adiciona seu crédito em PP ao seu orçamento total.
       </div>
       ${
         state.disadvantages.length > 0
@@ -1062,7 +1052,7 @@
         } else {
           if (cat.kind === "Livre" && freeCount >= 3) {
             avisarAssistente("limite-desvantagens");
-            alert("Limite oficial atingido: máximo de 3 Desvantagens livres por personagem.");
+            alert("Limite atingido: máximo de 3 Desvantagens livres por personagem.");
             return;
           }
           state.disadvantages = [...state.disadvantages, { ...cat }];
@@ -1667,7 +1657,6 @@
     const step = STEPS.find((s) => s.id === state.stepId) || STEPS[0];
     const banner = document.getElementById("story-banner");
     banner.innerHTML = `
-      <div class="story-kicker">${esc(step.kicker)}</div>
       <h2 class="story-title">${esc(step.title)}</h2>
       <p class="story-quote">${esc(step.quote)}</p>
     `;
