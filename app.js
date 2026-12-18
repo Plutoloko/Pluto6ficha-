@@ -161,6 +161,14 @@
   const disById = new Map(DATA.disadvantages.map((d) => [d.id, d]));
   const skillById = new Map(DATA.skills.map((s) => [s.id, s]));
   const spellById = new Map(DATA.grimoire.map((g) => [g.id, g]));
+  /* Escola e custo reais da magia: vem do cabecalho "Escola: ... | Custo: ..." das regras. */
+  const doCabecalho = (g, campo) => {
+    const m = (g.description || "").split("\n")[0].match(new RegExp(campo + ":\\s*([^|]*)"));
+    return m ? m[1].trim().replace(/\.$/, "") : "";
+  };
+  const escolaDe = (g) => doCabecalho(g, "Escola") || g.school;
+  const custoDe = (g) => doCabecalho(g, "Custo") || `${g.pmCost} PM`;
+  const custoCurto = (g) => custoDe(g).replace(/\s*\([^)]*\)/g, "").trim();
   const itemById = new Map(DATA.items.map((i) => [i.id, i]));
 
   function esc(str) {
@@ -360,7 +368,7 @@
       state.inspected = {
         kind: "Magia",
         title: item.name,
-        tags: [item.school, `${item.pmCost} PM`, item.degree, item.action, item.range, item.duration].filter(Boolean),
+        tags: [escolaDe(item), custoDe(item), item.degree, item.action, item.range, item.duration].filter(Boolean),
         description: item.description || "",
       };
     } else if (kind === "item") {
@@ -1165,10 +1173,10 @@
   function renderStageMagias(body) {
     const t = computeTotals();
     const q = (state.search || "").toLowerCase().trim();
-    const sf = state.spellSchoolFilter || "Todas";
+    const sf = ["Branca", "Negra", "Elemental"].includes(state.spellSchoolFilter) ? state.spellSchoolFilter : "Todas";
     const list = DATA.grimoire.filter((g) => {
       if (state.onlyPinned && !isPinned("spell", g.id)) return false;
-      if (sf !== "Todas" && g.school !== sf) return false;
+      if (sf !== "Todas" && escolaDe(g) !== "Todas" && !escolaDe(g).includes(sf)) return false;
       return !q || `${g.name} ${g.school} ${g.description}`.toLowerCase().includes(q);
     });
 
@@ -1182,22 +1190,22 @@
           <input id="sp-search" type="search" placeholder="Buscar entre as 291 magias do Grimório PLUTO 6..." value="${esc(state.search)}" />
         </div>
         <select id="sp-school" style="padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--paper);">
-          ${["Todas", "Branca", "Elemental", "Negra", "Livre"].map((sc) => `<option value="${sc}" ${sf === sc ? "selected" : ""}>Escola: ${sc}</option>`).join("")}
+          ${["Todas", "Branca", "Elemental", "Negra"].map((sc) => `<option value="${sc}" ${sf === sc ? "selected" : ""}>Escola: ${sc}</option>`).join("")}
         </select>
         ${renderPinFilterBtn()}
       </div>
       <div class="catalog-list">
         ${list
-          .slice(0, 120)
           .map((g) => {
             const picked = state.spells.includes(g.id);
             const pinned = isPinned("spell", g.id);
             return `<div class="cat-item ${picked ? "picked" : ""}" data-sp-card="${esc(g.id)}">
               <div class="cat-item-head">
                 <span class="cat-item-name">${esc(g.name)}</span>
-                <span class="cat-item-cost">${g.pmCost} PM · ${esc(g.school)}</span>
+                <span class="cat-item-cost">${esc(custoCurto(g))} · ${esc(escolaDe(g))}</span>
               </div>
               <div class="cat-item-desc">${esc((g.description || "").split("\n")[1] || g.description || "")}</div>
+              ${/\([^)]*(Acao|PM|Chefe|Epica)/.test(custoDe(g)) ? `<div class="cat-item-desc"><strong>Custo:</strong> ${esc(custoDe(g))}</div>` : ""}
               <div class="cat-item-actions">
                 <button type="button" class="pin-btn ${pinned ? "pinned" : ""}" data-pin-sp="${esc(g.id)}">📌 ${pinned ? "Pinado" : "Pinar"}</button>
                 <button type="button" class="btn btn-sm ${picked ? "btn-active" : "btn-light"}" data-pick-sp="${esc(g.id)}">${picked ? "✔ No Grimório" : "+ Preparar"}</button>
@@ -1206,7 +1214,6 @@
           })
           .join("")}
       </div>
-      ${list.length > 120 ? `<div style="margin-top:6px;font-size:11px;color:var(--ink-muted)">Mostrando 120 de ${list.length} magias — use a busca acima para filtrar.</div>` : ""}
     `;
     body.querySelector("#sp-search").addEventListener("input", (e) => {
       const pos = e.target.selectionStart;
@@ -1257,7 +1264,6 @@
       </div>
       <div class="catalog-list">
         ${list
-          .slice(0, 120)
           .map((it) => {
             const picked = state.items.includes(it.id);
             const pinned = isPinned("item", it.id);
@@ -1456,7 +1462,7 @@
                       .map(
                         (g) => `<tr>
                           <td><strong>${esc(g.name)}</strong></td>
-                          <td>${esc(g.school)} · ${g.pmCost} PM</td>
+                          <td>${esc(escolaDe(g))} · ${esc(custoCurto(g))}</td>
                           <td>${esc(g.action)} · ${esc(g.range)} · ${esc(g.duration)}</td>
                           <td>${esc((g.description || "").split("\n")[1] || g.description || "")}</td>
                         </tr>`
